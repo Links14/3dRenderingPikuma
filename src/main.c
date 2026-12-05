@@ -1,3 +1,5 @@
+#include <SDL2/SDL_events.h>
+#include <SDL2/SDL_keycode.h>
 #include <SDL2/SDL_render.h>
 #include <SDL2/SDL_video.h>
 #include <stdio.h>
@@ -61,17 +63,50 @@ bool initialize_window(void) {
     return true;
 };
 
+void setup(void) {
+
+}
+
+void process_input(void) {
+    // TODO: process user inputs    
+    SDL_Event event;
+    SDL_PollEvent(&event);
+
+    switch (event.type) {
+        case SDL_QUIT:
+            is_running = false;
+            break;
+        case SDL_KEYDOWN:
+            if (event.key.keysym.sym == SDLK_ESCAPE) {
+                is_running = false;
+            }
+            break;
+    }
+}
+
+void update(void) {
+    // TODO: update the game state
+}
+
+void render(void) {
+    // TODO: render the game to the screen
+    SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+    SDL_RenderClear(renderer);
+
+    SDL_RenderPresent(renderer);
+}
+
+
 int main(void) {
     // Create SDL Window & renderer
     is_running = initialize_window();
 
+    setup();
+
     while (is_running) {
-        // TODO: process user inputs
-
-        // TODO: update the game state
-
-        // TODO: render the game to the screen
-        
+        process_input();
+        update();
+        render();
     }
 
     return 0;

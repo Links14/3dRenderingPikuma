@@ -10,7 +10,7 @@ TARGET = renderer
 all: $(TARGET)
 
 $(TARGET): $(SRC)
-	$(CC) $(CFLAGS) $(SRC) -o $(TARGET)
+	$(CC) $(CFLAGS) $(SRC) -lSDL2 -o $(TARGET)
 
 run: $(TARGET)
 	./$(TARGET)

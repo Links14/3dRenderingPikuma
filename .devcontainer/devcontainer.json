@@ -4,6 +4,16 @@
         "context": "..",
         "dockerfile": "../Dockerfile"
     },
+    "runArgs": [
+        "-v", "/tmp/.X11-unix:/tmp/.X11-unix:rw",
+        "-v", "${localEnv:HOME}/.Xauthority:/tmp/.Xauthority:ro"
+    ],
+    "containerEnv": {
+        "DISPLAY": "${localEnv:DISPLAY}",
+        "XAUTHORITY": "/tmp/.Xauthority",
+        "XDG_RUNTIME_DIR": "/tmp/runtime-root"
+    },
+    "postCreateCommand": "mkdir -p /tmp/runtime-root && chmod 0700 /tmp/runtime-root",
     "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
     "customizations": {
         "vscode": {
