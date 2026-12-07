@@ -15,7 +15,7 @@ Project for the [Pikuma 3D Computer Graphics Programming course](https://pikuma.
 1. Open this repository folder in Visual Studio Code.
 2. Install the Dev Containers extension if necessary.
 3. Install the xorg-xhost package if needed (called with xhost)
-4. Run `DISPLAY=:0 xhost +local:docker >/dev/null 2>&1` In the terminal to let the container access the current computer's display.
+4. Run `DISPLAY=:0 xhost +local:docker >/dev/null` In the terminal to let the container access the current computer's display.
 5. Open the Command Palette with `Ctrl+Shift+P`.
 6. Select `Dev Containers: Reopen in Container`.
 

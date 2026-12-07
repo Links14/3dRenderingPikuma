@@ -1,10 +1,13 @@
 #include <SDL2/SDL_events.h>
 #include <SDL2/SDL_keycode.h>
+#include <SDL2/SDL_pixels.h>
 #include <SDL2/SDL_render.h>
 #include <SDL2/SDL_video.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <stdbool.h> // bool is not a default type, it has to be included
 #include <SDL2/SDL.h>
+#include <wchar.h>
 
 // Runtime
 bool is_running = false;
@@ -12,6 +15,8 @@ bool is_running = false;
 // SDL vars
 SDL_Window* window = NULL;
 SDL_Renderer* renderer = NULL;
+uint32_t* color_buffer = NULL;
+SDL_Texture* color_buffer_texture = NULL;
 
 // Window size
 int width = 800;
@@ -33,6 +38,12 @@ bool initialize_window(void) {
         fprintf(stderr, "Error initialing SDL...\n");
         return false;
     }
+
+    // Query fullscreen dimensions with sql - dynamic window size
+    SDL_DisplayMode display_mode;
+    SDL_GetCurrentDisplayMode(0, &display_mode);
+    width = display_mode.w;
+    height = display_mode.h;
 
     // Create an SDL Window
     // const char* title = NULL to effectively leave no border
@@ -60,10 +71,26 @@ bool initialize_window(void) {
         return false;
     }
 
+    // implements the fullscreen video mode
+    SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN);
+
     return true;
 };
 
 void setup(void) {
+    color_buffer = (uint32_t*) malloc(width * height * sizeof(uint32_t));
+    
+    if (!color_buffer) {
+        // if the malloc result is a null pointer, the allocation failed
+    }
+
+    color_buffer_texture =SDL_CreateTexture(
+        renderer,
+        SDL_PIXELFORMAT_ARGB8888,
+        SDL_TEXTUREACCESS_STREAMING,
+        width,
+        height
+    );
 
 }
 
@@ -85,17 +112,55 @@ void process_input(void) {
 }
 
 void update(void) {
-    // TODO: update the game state
+
+}
+
+void draw_grid(int pixel_gap) {
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            if (y % pixel_gap == 0 || x % pixel_gap == 0) {
+                color_buffer[(width * y) + x] = 0xFFFFFFFF;
+            } else {
+                color_buffer[(width * y) + x] = 0xFF000000;
+            }
+        }
+    }
+}
+
+void render_color_buffer(void) {
+    SDL_UpdateTexture(
+        color_buffer_texture,
+        NULL,
+        color_buffer,
+        (int) width * sizeof(uint32_t)
+    );
+    SDL_RenderCopy(renderer, color_buffer_texture, NULL, NULL);
+}
+
+void clear_color_buffer(uint32_t color) {
+    int buffer_len = width * height;
+
+    // (width * y ) + x = index of 1D matrix read as a 2D with xy position
+    for (int i = 0; i < buffer_len; i++) {
+        color_buffer[i] = color;
+    }
 }
 
 void render(void) {
-    // TODO: render the game to the screen
     SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
     SDL_RenderClear(renderer);
-
+    render_color_buffer();
+    // clear_color_buffer(0xFFFFFFFF);
+    draw_grid(100);
     SDL_RenderPresent(renderer);
 }
 
+void destroy_window(void) {
+    free(color_buffer);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+}
 
 int main(void) {
     // Create SDL Window & renderer
@@ -108,6 +173,8 @@ int main(void) {
         update();
         render();
     }
+
+    destroy_window();
 
     return 0;
 }
