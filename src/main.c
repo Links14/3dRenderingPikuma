@@ -22,7 +22,6 @@ SDL_Texture* color_buffer_texture = NULL;
 int width = 800;
 int height = 600;
 
-
 // void param explicity tells no parameters
 // empty means any number of params
 /**
@@ -118,11 +117,41 @@ void update(void) {
 void draw_grid(int pixel_gap) {
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
-            if (y % pixel_gap == 0 || x % pixel_gap == 0) {
+            // int dx = abs(((time + x) % pixel_gap) - pixel_gap/2);
+            // int dy = abs(((time + y) % pixel_gap) - pixel_gap/2);
+
+            // int offset = 1;//abs(((y + x + time) % pixel_gap * .05));
+
+            // int alias_5 = (int) (pixel_gap * offset * .02);
+            // int alias_10 = (int) (pixel_gap * offset * .05);
+            // int alias_15 = (int) (pixel_gap * offset * .1);
+            // int alias_20 = (int) (pixel_gap * offset * .2);
+            // int alias_40 = (int) (pixel_gap * offset * .4);
+            
+            // if (dx == 0 || dy == 0 ||
+            //     (dy <= alias_15 && dx <= alias_15) ||
+            //     (dx <= alias_15 && dy <= alias_15) ||
+            //     (dy <= alias_10 && dx <= alias_20) ||
+            //     (dx <= alias_10 && dy <= alias_20)||
+            //     (dy <= alias_5 && dx <= alias_40) ||
+            //     (dx <= alias_5 && dy <= alias_40)
+            // )
+            if (x % pixel_gap == 0 || y % pixel_gap == 0)
+            {
                 color_buffer[(width * y) + x] = 0xFFFFFFFF;
             } else {
                 color_buffer[(width * y) + x] = 0xFF000000;
             }
+        }
+    }
+}
+
+void draw_rect(int x, int y, int w, int h, uint32_t color) {
+    int limit_width = x + w;
+    int limit_height = y + h;
+    for (int i = y; i < limit_height; i++) {
+        for (int j = x; j < limit_width; j++) {
+            color_buffer[(width * i) + j] = color;
         }
     }
 }
@@ -149,9 +178,10 @@ void clear_color_buffer(uint32_t color) {
 void render(void) {
     SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
     SDL_RenderClear(renderer);
+    draw_grid(50);
+    draw_rect(width/2, height/2, 300, 150, 0xFF00FF00);
     render_color_buffer();
-    // clear_color_buffer(0xFFFFFFFF);
-    draw_grid(100);
+    clear_color_buffer(0xFF000000);
     SDL_RenderPresent(renderer);
 }
 
