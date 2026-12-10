@@ -1,0 +1,34 @@
+{
+    "name": "Pikuma 3D Graphics - Ubuntu",
+    "build": {
+        "context": "..",
+        "dockerfile": "../../Dockerfile"
+    },
+    "runArgs": [
+        "--env=DISPLAY",
+        "--env=WAYLAND_DISPLAY",
+        "--env=XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir",
+        "--env=PULSE_SERVER=unix:/mnt/wslg/PulseServer",
+        "--volume=/mnt/wslg:/mnt/wslg",
+        "--volume=/tmp/.X11-unix:/tmp/.X11-unix"
+    ],
+    "containerEnv": {
+        "DISPLAY": "${localEnv:DISPLAY}",
+        "XAUTHORITY": "/tmp/.Xauthority",
+        "XDG_RUNTIME_DIR": "/tmp/runtime-root"
+    },
+    "postCreateCommand": "mkdir -p /tmp/runtime-root && chmod 0700 /tmp/runtime-root",
+    "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-vscode.cpptools"
+            ],
+            "settings": {
+                "C_Cpp.default.compilerPath": "/usr/bin/gcc",
+                "C_Cpp.default.intelliSenseMode": "linux-gcc-x64",
+                "C_Cpp.default.cStandard": "c17"
+            }
+        }
+    }
+}
