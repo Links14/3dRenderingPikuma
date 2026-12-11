@@ -69,7 +69,9 @@ bool initialize_window(void) {
 };
 
 void draw_pixel(int x, int y, uint32_t color) {
-    if (x < width && y < height && x > 0 && y > 0) {
+    if (x < width && y < height 
+            && x > 0 && y > 0) 
+    {
         color_buffer[y * width + x] = color;
     }
 }
@@ -111,7 +113,7 @@ void draw_rect(int x, int y, int w, int h, uint32_t color) {
     int limit_height = y + h;
     for (int i = y; i < limit_height; i++) {
         for (int j = x; j < limit_width; j++) {
-            color_buffer[(width * i) + j] = color;
+            draw_pixel(j, i, color);
         }
     }
 }
