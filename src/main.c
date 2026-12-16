@@ -2,11 +2,13 @@
 #include <stdbool.h> // bool is not a default type, it has to be included
 #include <SDL2/SDL.h>
 
+#include "array.h"
 #include "mesh.h"
 #include "display.h"
 #include "vector.h"
 
-triangle_t triangles_to_render[N_MESH_FACES];
+// Array of triangles that should be rendered frame by frame
+triangle_t* triangles_to_render = NULL;
 
 vec3_t camera_position = { .x = 0, .y = 0, .z = -5 };
 vec3_t cube_rotation = { .x = 0, .y = 0, .z = 0 };
@@ -71,6 +73,9 @@ void update(void) {
 
     previous_frame_time = SDL_GetTicks();
 
+    // initialize the array of triangles to render
+    triangles_to_render = NULL;
+
     cube_rotation.x += 0.01;
     cube_rotation.y += 0.01;
     cube_rotation.z += 0.01;
@@ -107,7 +112,7 @@ void update(void) {
         }
 
         // save screen-space triangle coords as a triangle_t
-        triangles_to_render[i] = projected_triangle;
+        array_push(triangles_to_render, projected_triangle);
     }
 
 }
@@ -116,7 +121,8 @@ void render(void) {
     draw_grid(20);
     
     // Loop all projected triangles and render them
-    for (int i = 0; i < N_MESH_FACES; i++) {
+    int num_of_tris = array_length(triangles_to_render);
+    for (int i = 0; i < num_of_tris; i++) {
         triangle_t triangle = triangles_to_render[i];
         draw_triangle(
             triangle.points[0].x, triangle.points[0].y,
@@ -128,6 +134,9 @@ void render(void) {
         // draw_rect(triangle.points[1].x, triangle.points[1].y, 3, 3, 0xFFFFFF00);
         // draw_rect(triangle.points[2].x, triangle.points[2].y, 3, 3, 0xFFFFFF00);
     }
+
+    // clear array of triangles to render every loop
+    array_free(triangles_to_render);
 
     render_color_buffer();
     clear_color_buffer(0xFF000000);
