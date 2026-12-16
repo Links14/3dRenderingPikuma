@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -Wall -std=c99
+CFLAGS = -Wall -Wextra -std=c99 -O2 -march=native -g
 SDL_FLAGS = $(shell pkg-config --cflags --libs sdl2)
 
 SRC = $(wildcard src/*.c)
