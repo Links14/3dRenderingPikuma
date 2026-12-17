@@ -1,8 +1,16 @@
+#include <stdio.h>
 #include "mesh.h"
+#include "array.h"
 
 // TODO: Create implementation for mesh.h functions
 
-vec3_t mesh_verticies[N_MESH_VERTICIES] = {
+mesh_t mesh = {
+    .vertices = NULL,
+    .faces = NULL,
+    .rotation = {0, 0, 0}
+};
+
+vec3_t cube_verticies[N_CUBE_VERTICIES] = {
     { .x = -1, .y = -1, .z = -1}, // 1
     { .x = -1, .y =  1, .z = -1}, // 2
     { .x =  1, .y =  1, .z = -1}, // 3
@@ -12,7 +20,7 @@ vec3_t mesh_verticies[N_MESH_VERTICIES] = {
     { .x = -1, .y =  1, .z =  1}, // 7
     { .x = -1, .y = -1, .z =  1} // 8
 };
-face_t mesh_faces[N_MESH_FACES] = {
+face_t cube_faces[N_CUBE_FACES] = {
     // front
     { .a = 1, .b = 2, .c = 3},
     { .a = 1, .b = 3, .c = 4},
@@ -32,3 +40,17 @@ face_t mesh_faces[N_MESH_FACES] = {
     { .a = 6, .b = 8, .c = 1},
     { .a = 6, .b = 1, .c = 4},
 };
+
+void load_cube_mesh_data(void) {
+    // load cube verticies into mesh
+    for (int i = 0; i < N_CUBE_VERTICIES; i++) {
+        vec3_t cube_vertex = cube_verticies[i];
+        array_push(mesh.vertices, cube_vertex);
+    }
+    // load cube faces into mesh
+    for (int i = 0; i < N_CUBE_FACES; i++) {
+        face_t cube_face = cube_faces[i];
+        array_push(mesh.faces, cube_face);
+    }
+
+}
