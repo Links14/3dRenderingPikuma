@@ -55,10 +55,6 @@ void load_cube_mesh_data(void) {
 }
 
 int load_obj_file_data(char* filename) {
-    // TODO: Read thje contents of the .obj file
-    // and load the vertices and faces in our
-    // mesh.vertices and mesh.faces
-
     // open in read mode
     FILE* fptr = fopen(filename, "r");
     if (fptr == NULL) {
@@ -73,21 +69,19 @@ int load_obj_file_data(char* filename) {
                 // vertex based parsing -> "v@ # # #" where # is a decimal and @ is a veriable for ' ', 'n', or 't'
                 switch (buffer[1]) {
                     case ' ': { // vertex
-                        float x, y, z;
+                        vec3_t vertex;
 
                         int items_read = sscanf(
                             &buffer[2],
                             "%f %f %f",
-                            &x, &y, &z
+                            &vertex.x, &vertex.y, &vertex.z
                         );
                         if (items_read != 3) {
                             // failed to read all 3
                             break;
                         }
 
-                        vec3_t vertex = { .x = x, .y = y, .z = z };
                         array_push(mesh.vertices, vertex);
-                        // success
                         break;
                     }
                     case 'n': { // vertex normal
@@ -116,20 +110,23 @@ int load_obj_file_data(char* filename) {
                 break;
             }
             case 'f': { // face parsing -> "f #/#/# #/#/# #/#/#" where # is an integer
-                int a, b, c;
+                face_t face;
+                int texture_indices[3];
+                int normal_indices[3];
+                
                 int items_read = sscanf(
                     &buffer[2],
-                    // %*d means to validate the entry but ignore assignment
-                    "%d/%*d/%*d %d/%*d/%*d %d/%*d/%*d",
-                    &a, &b, &c
+                    "%d/%d/%d %d/%d/%d %d/%d/%d",
+                    &face.a, &texture_indices[0], &normal_indices[0],
+                    &face.b, &texture_indices[1], &normal_indices[1],
+                    &face.c, &texture_indices[2], &normal_indices[2]                    
                 ); 
 
-                if (items_read < 3) {
-                    // failed to read all 3
+                if (items_read != 9) {
+                    // failed to read all 9
                     break;
                 }
 
-                face_t face = { .a = a, .b = b, .c = c };
                 array_push(mesh.faces, face);
                 break;
             }
@@ -137,7 +134,6 @@ int load_obj_file_data(char* filename) {
             default:
                 break;
         }
-
     }
 
     // close open pointer to the file

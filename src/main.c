@@ -7,14 +7,17 @@
 #include "display.h"
 #include "vector.h"
 
+#define STATIC_MESH_TO_RENDER "./assets/reksai.obj"
+
 // Array of triangles that should be rendered frame by frame
 triangle_t* triangles_to_render = NULL;
 
-vec3_t camera_position = { .x = 0, .y = 0, .z = -15 };
+vec3_t camera_position = { .x = 0, .y = 0, .z = -5 };
 
 float fov_factor = 640;
 // Runtime
 bool is_running = false;
+int frames = 0;
 
 double previous_frame_time = 0.0;
 
@@ -35,7 +38,7 @@ int setup(void) {
     );
 
     // load_cube_mesh_data();
-    return load_obj_file_data("./assets/F22.obj");
+    return load_obj_file_data(STATIC_MESH_TO_RENDER);
 }
 
 void process_input(void) {
@@ -73,14 +76,16 @@ void update(void) {
         SDL_Delay(time_to_wait);
     }
 
+    frames++;
+
     previous_frame_time = SDL_GetTicks();
 
     // initialize the array of triangles to render
     triangles_to_render = NULL;
 
-    mesh.rotation.x += 0.01;
-    mesh.rotation.y += 0.01;
-    mesh.rotation.z += 0.01;
+    mesh.rotation.x += sin(frames * 0.1) / 10000;
+    mesh.rotation.y += 0.05;
+    // mesh.rotation.z += 0.01;
 
     // Loop all triangle faces of our mesh
     int num_faces = array_length(mesh.faces);
@@ -104,6 +109,10 @@ void update(void) {
 
             // Translate the vertex away from the camera in z
             transformed_vertex.z -= camera_position.z;
+
+            // time offset
+            transformed_vertex.y += sin(frames * .2) / 2;
+
 
             // Project the current vertex
             vec2_t projected_point = project_to_screen(transformed_vertex, fov_factor);

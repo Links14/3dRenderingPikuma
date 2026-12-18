@@ -1,6 +1,6 @@
 # 3D Computer Graphics Programming
 
-Project for the [Pikuma 3D Computer Graphics Programming course](https://pikuma.com/courses/learn-3d-computer-graphics-programming).
+Project for the [Pikuma 3D Computer Graphics Programming course](https:/pikuma.com/courses/learn-3d-computer-graphics-programming).
 
 ## Environment
 
