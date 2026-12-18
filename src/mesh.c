@@ -52,5 +52,95 @@ void load_cube_mesh_data(void) {
         face_t cube_face = cube_faces[i];
         array_push(mesh.faces, cube_face);
     }
+}
 
+int load_obj_file_data(char* filename) {
+    // TODO: Read thje contents of the .obj file
+    // and load the vertices and faces in our
+    // mesh.vertices and mesh.faces
+
+    // open in read mode
+    FILE* fptr = fopen(filename, "r");
+    if (fptr == NULL) {
+        perror("Openning file %c failed.");
+        return 1;
+    }
+    
+    char buffer[256];
+    while (fgets(buffer, sizeof(buffer), fptr) != NULL) {
+        switch (buffer[0]) {
+            case 'v': { // vertex, vertexnormal, or vetrex texture
+                // vertex based parsing -> "v@ # # #" where # is a decimal and @ is a veriable for ' ', 'n', or 't'
+                switch (buffer[1]) {
+                    case ' ': { // vertex
+                        float x, y, z;
+
+                        int items_read = sscanf(
+                            &buffer[2],
+                            "%f %f %f",
+                            &x, &y, &z
+                        );
+                        if (items_read != 3) {
+                            // failed to read all 3
+                            break;
+                        }
+
+                        vec3_t vertex = { .x = x, .y = y, .z = z };
+                        array_push(mesh.vertices, vertex);
+                        // success
+                        break;
+                    }
+                    case 'n': { // vertex normal
+                        // ignore
+                        // float x, y, z;
+
+                        // int items_read = sscanf(
+                        //     &buffer[3],
+                        //     "%f %f %f",
+                        //     &x, &y, &z
+                        // );
+                        // if (items_read != 3) {
+                        //     // failed to read all 3
+                        //     break;
+                        // }
+                        break;
+                    }
+                    case 't': { // vertex texture
+                        // ignore
+                        break;
+                    }
+
+                    default:
+                        break;                    
+                }
+                break;
+            }
+            case 'f': { // face parsing -> "f #/#/# #/#/# #/#/#" where # is an integer
+                int a, b, c;
+                int items_read = sscanf(
+                    &buffer[2],
+                    // %*d means to validate the entry but ignore assignment
+                    "%d/%*d/%*d %d/%*d/%*d %d/%*d/%*d",
+                    &a, &b, &c
+                ); 
+
+                if (items_read < 3) {
+                    // failed to read all 3
+                    break;
+                }
+
+                face_t face = { .a = a, .b = b, .c = c };
+                array_push(mesh.faces, face);
+                break;
+            }
+
+            default:
+                break;
+        }
+
+    }
+
+    // close open pointer to the file
+    fclose(fptr);
+    return 0;
 }

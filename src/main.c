@@ -10,7 +10,7 @@
 // Array of triangles that should be rendered frame by frame
 triangle_t* triangles_to_render = NULL;
 
-vec3_t camera_position = { .x = 0, .y = 0, .z = -5 };
+vec3_t camera_position = { .x = 0, .y = 0, .z = -15 };
 
 float fov_factor = 640;
 // Runtime
@@ -19,7 +19,7 @@ bool is_running = false;
 double previous_frame_time = 0.0;
 
 
-void setup(void) {
+int setup(void) {
     color_buffer = (uint32_t*) malloc(width * height * sizeof(uint32_t));
     
     if (!color_buffer) {
@@ -34,7 +34,8 @@ void setup(void) {
         height
     );
 
-    load_cube_mesh_data();
+    // load_cube_mesh_data();
+    return load_obj_file_data("./assets/F22.obj");
 }
 
 void process_input(void) {
@@ -160,8 +161,8 @@ int main(void) {
 
     // quit with failed result if initialization fails
     if (!is_running) return -1;
-
-    setup();
+    
+    if (setup() == 1) return 1;
 
     while (is_running) {
         process_input();
