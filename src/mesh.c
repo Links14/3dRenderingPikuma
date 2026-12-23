@@ -20,28 +20,29 @@ vec3_t cube_verticies[N_CUBE_VERTICIES] = {
     { .x = -1, .y =  1, .z =  1}, // 7
     { .x = -1, .y = -1, .z =  1} // 8
 };
+
 face_t cube_faces[N_CUBE_FACES] = {
     // front
-    { .a = 1, .b = 2, .c = 3},
-    { .a = 1, .b = 3, .c = 4},
+    { .a = 1, .b = 2, .c = 3, .color = COLOR_RED },
+    { .a = 1, .b = 3, .c = 4, .color = COLOR_RED },
     // right
-    { .a = 4, .b = 3, .c = 5},
-    { .a = 4, .b = 5, .c = 6},
+    { .a = 4, .b = 3, .c = 5, .color = COLOR_GREEN },
+    { .a = 4, .b = 5, .c = 6, .color = COLOR_GREEN },
     // back
-    { .a = 6, .b = 5, .c = 7},
-    { .a = 6, .b = 7, .c = 8},
+    { .a = 6, .b = 5, .c = 7, .color = COLOR_BLUE },
+    { .a = 6, .b = 7, .c = 8, .color = COLOR_BLUE },
     // left
-    { .a = 8, .b = 7, .c = 2},
-    { .a = 8, .b = 2, .c = 1},
+    { .a = 8, .b = 7, .c = 2, .color = COLOR_YELLOW },
+    { .a = 8, .b = 2, .c = 1, .color = COLOR_YELLOW },
     // top
-    { .a = 2, .b = 7, .c = 5},
-    { .a = 2, .b = 5, .c = 3},
+    { .a = 2, .b = 7, .c = 5, .color = COLOR_MAGENTA },
+    { .a = 2, .b = 5, .c = 3, .color = COLOR_MAGENTA },
     // bottom
-    { .a = 6, .b = 8, .c = 1},
-    { .a = 6, .b = 1, .c = 4},
+    { .a = 6, .b = 8, .c = 1, .color = COLOR_CYAN },
+    { .a = 6, .b = 1, .c = 4, .color = COLOR_CYAN },
 };
 
-void load_cube_mesh_data(void) {
+int load_cube_mesh_data(void) {
     // load cube verticies into mesh
     for (int i = 0; i < N_CUBE_VERTICIES; i++) {
         vec3_t cube_vertex = cube_verticies[i];
@@ -52,6 +53,8 @@ void load_cube_mesh_data(void) {
         face_t cube_face = cube_faces[i];
         array_push(mesh.faces, cube_face);
     }
+
+    return 0;
 }
 
 int load_obj_file_data(char* filename) {

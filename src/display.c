@@ -1,3 +1,4 @@
+#include "color.h"
 #include "display.h"
 #include <wchar.h>
 
@@ -12,6 +13,10 @@ SDL_Texture* color_buffer_texture = NULL;
 // Window size
 int width = 800;
 int height = 600;
+
+// display modes
+display_mode_e displayMode = RENDER_FILL_TRIANGLE_WIRE;
+cull_method_e cullingMode = CULL_BACKFACE;
 
 // void param explicity tells no parameters
 // empty means any number of params
@@ -79,8 +84,24 @@ bool initialize_window(void) {
     return true;
 };
 
+display_mode_e get_display_mode() {
+    return displayMode;
+}
 
-void draw_pixel(int x, int y, uint32_t color) {
+cull_method_e get_culling_mode() {
+    return cullingMode;
+}
+
+void set_display_mode(display_mode_e mode) {
+    displayMode = mode;
+}
+
+void set_culling_mode(cull_method_e mode) {
+    cullingMode = mode;
+}
+
+
+void draw_pixel(int x, int y, color_t color) {
     if (x < width && y < height 
             && x > 0 && y > 0) 
     {
@@ -120,7 +141,7 @@ void draw_grid(int pixel_gap) {
     }
 }
 
-void draw_rect(int x, int y, int w, int h, uint32_t color) {
+void draw_rect(int x, int y, int w, int h, color_t color) {
     int limit_width = x + w;
     int limit_height = y + h;
     for (int i = y; i < limit_height; i++) {
@@ -130,7 +151,7 @@ void draw_rect(int x, int y, int w, int h, uint32_t color) {
     }
 }
 
-void draw_line(int x0, int y0, int x1, int y1, uint32_t color) {
+void draw_line(int x0, int y0, int x1, int y1, color_t color) {
     int delta_x = x1 - x0;
     int delta_y = y1 - y0;
 
@@ -151,7 +172,7 @@ void draw_line(int x0, int y0, int x1, int y1, uint32_t color) {
     }
 }
 
-void draw_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint32_t color) {
+void draw_triangle(int x0, int y0, int x1, int y1, int x2, int y2, color_t color) {
     // first line
     draw_line(x0, y0, x1, y1, color);
     draw_line(x1, y1, x2, y2, color);
@@ -168,12 +189,12 @@ void render_color_buffer(void) {
         color_buffer_texture,
         NULL,
         color_buffer,
-        (int) width * sizeof(uint32_t)
+        (int) width * sizeof(color_t)
     );
     SDL_RenderCopy(renderer, color_buffer_texture, NULL, NULL);
 }
 
-void clear_color_buffer(uint32_t color) {
+void clear_color_buffer(color_t color) {
     int buffer_len = width * height;
 
     // (width * y ) + x = index of 1D matrix read as a 2D with xy position
